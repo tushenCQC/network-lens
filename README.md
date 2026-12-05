@@ -2,6 +2,24 @@
 
 [中文](#中文) · [English](#english)
 
+## 下载 / Download
+
+**Windows x64 · 自带 .NET 运行库 / .NET runtime included**
+
+[下载 v1.3.0 EXE / Download the v1.3.0 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-v1.3.0-windows-x64.exe) · [发布说明 / Release notes](https://github.com/tushenCQC/network-lens/releases/tag/v1.3.0)
+
+下载后双击 EXE 即可运行。 Download and double-click the EXE.
+
+## 运行截图 / Screenshots
+
+![网络检测完成后显示 DNS、TCP、TLS 和 HTTP 分段耗时 / Completed network test with timings for each connection stage](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-03-results.png)
+
+| 环境概览 / Network overview | 测试中 / Test in progress |
+| --- | --- |
+| ![代理、TUN 和 DNS 概览 / Proxy, TUN, and DNS overview](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-01-environment.png) | ![正在测量网站连接 / Measuring website connectivity](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-02-testing.png) |
+
+截图中的地址和结果均为示例。 Screenshots use example addresses and results.
+
 ## 中文
 
 Network Lens 是一个 Windows 网络诊断工具。它显示系统代理、活动 TUN 网卡、DNS 和出口 IP，并可以检查常用网站的连通性。连接详情会显示 DNS 查询、TCP 建连、代理 CONNECT、TLS 握手和 HTTP 响应等实际测到的阶段。
@@ -29,3 +47,11 @@ Install the .NET 10 SDK on Windows and run `dotnet run --project NetworkLens.csp
 The app looks up the outbound IP and region at runtime through `ipwho.is` or `ipapi.co`. Those providers and the tested websites can see the outbound IP associated with the request. The app reads proxy and DNS settings from Windows. It saves the most recent test to `%LOCALAPPDATA%\NetworkLens\last-test.json`, which may contain proxy addresses and DNS results.
 
 The source code is available under the [MIT License](LICENSE).
+
+## 源码导读 / Source guide
+
+- WPF 主窗口和检测流程。 WPF window and test flow. [MainWindow.xaml](MainWindow.xaml) · [MainWindow.xaml.cs](MainWindow.xaml.cs)
+- 网络环境读取、DNS 设置和预设站点。 Network settings, DNS configuration, and test sites. [NetworkChecks.cs](NetworkChecks.cs) · [DnsConfiguration.cs](DnsConfiguration.cs) · [SiteCatalog.cs](SiteCatalog.cs)
+- 分阶段测试 DNS、TCP、代理 CONNECT、TLS 和 HTTP。 Measures DNS, TCP, proxy CONNECT, TLS, and HTTP. [ConnectionProbe.cs](ConnectionProbe.cs)
+
+工具可直接读取纯文本索引，查找说明、安装包和源码入口。 Tools can read the plain-text index for documentation, downloads, and source files. [llms.txt](https://raw.githubusercontent.com/tushenCQC/network-lens/main/llms.txt)

@@ -1,0 +1,20 @@
+# 网络检测 / Network Lens
+
+> Windows network diagnostics app for system proxy, TUN, DNS, outbound IP and website connectivity. Windows 网络环境与网站连通性检测。
+
+The release EXE runs on Windows x64 and includes the .NET runtime. Building or running from source requires the .NET 10 SDK on Windows. The WPF app checks a predefined list of sites and reports the connection stages it measures.
+
+## Documentation and download
+
+- [Bilingual README with usage, screenshots, and data handling](https://raw.githubusercontent.com/tushenCQC/network-lens/main/README.md)
+- [GitHub Releases](https://github.com/tushenCQC/network-lens/releases)
+- [v1.3.0 Windows x64 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-v1.3.0-windows-x64.exe)
+
+## Source
+
+- [WPF .NET project](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkLens.csproj)
+- [Main window and test coordination](https://raw.githubusercontent.com/tushenCQC/network-lens/main/MainWindow.xaml.cs)
+- [DNS, TCP, proxy CONNECT, TLS, and HTTP timings](https://raw.githubusercontent.com/tushenCQC/network-lens/main/ConnectionProbe.cs)
+- [Proxy, TUN, and outbound IP lookups](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkChecks.cs)
+- [Predefined website list](https://raw.githubusercontent.com/tushenCQC/network-lens/main/SiteCatalog.cs)
+- [MIT License](https://raw.githubusercontent.com/tushenCQC/network-lens/main/LICENSE)
