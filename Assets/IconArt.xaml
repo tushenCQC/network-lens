@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="NetworkMark">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H64 V64 H0 Z"/>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">
+                            <GradientStop Color="#30343B" Offset="0"/>
+                            <GradientStop Color="#181A1E" Offset="1"/>
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Pen><Pen Brush="#41464B" Thickness="1"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,1,62,62" RadiusX="14" RadiusY="14"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M42.4,14.7 A21.4,21.4 0 1 0 53,28.6">
+                    <GeometryDrawing.Pen><Pen Brush="#59CE88" Thickness="3.1" StartLineCap="Flat" EndLineCap="Flat"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M33,33 L51.1,13.9">
+                    <GeometryDrawing.Pen><Pen Brush="#6AE9B4" Thickness="3.4" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#64E3A6">
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="32.1,34" RadiusX="3.3" RadiusY="3.3"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

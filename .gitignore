@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+.env
+.env.*
+*.local.json
+*.log
+last-test.json
+network-test.json
+preview.png
+*.zip
