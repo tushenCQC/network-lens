@@ -13,7 +13,10 @@ public partial class MainWindow : Window
 {
     private readonly CancellationTokenSource lifetime = new();
     private readonly Dictionary<string, SiteReading> rows;
-    private bool busy;
+    private CancellationTokenSource? activeTest;
+    private bool refreshing;
+    private int testNumber;
+    private ProbeResult[]? lastReadings;
     private DateTime? lastTestAt;
 
     public MainWindow()
@@ -52,7 +55,17 @@ public partial class MainWindow : Window
     }
 
     private async void RefreshClick(object sender, RoutedEventArgs e) => await Execute(false);
-    private async void VerifyClick(object sender, RoutedEventArgs e) => await RunTest();
+    private async void VerifyClick(object sender, RoutedEventArgs e)
+    {
+        if (activeTest is null)
+        {
+            await RunTest();
+            return;
+        }
+        VerifyButton.IsEnabled = false;
+        StatusText.Text = "正在停止测试…";
+        activeTest.Cancel();
+    }
     internal Task RunTest(bool saveHistory = true) => Execute(true, saveHistory);
     private void MinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
     private void CloseClick(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
@@ -64,49 +77,38 @@ public partial class MainWindow : Window
 
     private async Task Execute(bool testSites, bool saveHistory = true)
     {
-        if (busy) return;
-        busy = true;
-        RefreshButton.IsEnabled = VerifyButton.IsEnabled = false;
-        RefreshLabel.Text = "刷新中…";
-        TestLabel.Text = testSites ? "测试中…" : "网络测试";
-        StatusText.Text = "正在刷新网络环境…";
-        if (testSites)
+        if (activeTest is not null || lifetime.IsCancellationRequested) return;
+        if (!testSites)
         {
-            LatencyText.Text = "— ms";
-            DetailsToggle.IsChecked = false;
-            RunProgress.Value = 0;
-            foreach (var row in rows.Values) row.SetPending("待测");
+            await UpdateEnvironment(showStatus: true);
+            return;
         }
 
+        using var test = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        activeTest = test;
+        testNumber++;
+        _ = UpdateEnvironment(showStatus: false);
+        RefreshButton.IsEnabled = false;
+        SetTestButton(running: true);
+        var previousLatency = LatencyText.Text;
+        LatencyText.Text = "— ms";
+        DetailsToggle.IsChecked = false;
+        RunProgress.Value = 0;
+        RunProgress.Visibility = Visibility.Visible;
+        foreach (var row in rows.Values) row.SetPending("待测");
+        StatusText.Text = $"正在测试　已完成 0/{rows.Count}";
         try
         {
-            await RefreshEnvironment(lifetime.Token);
-            lifetime.Token.ThrowIfCancellationRequested();
-            RefreshLabel.Text = "刷新环境";
-            if (!testSites)
-            {
-                StatusText.Text = lastTestAt is DateTime previous
-                    ? $"环境已刷新　上次测试 {previous:HH:mm:ss}"
-                    : $"环境已刷新　{DateTime.Now:HH:mm:ss}";
-                return;
-            }
-
             var completed = 0;
             var connected = 0;
             double sum = 0;
-            RunProgress.Visibility = Visibility.Visible;
-            var readings = await NetworkChecks.ProbeSites(lifetime.Token,
-                site =>
-                {
-                    var row = rows[site.Host];
-                    row.SetPending("测试中");
-                    SiteList.ScrollIntoView(row);
-                    StatusText.Text = $"正在测试 {completed + 1}/{rows.Count}　{site.Name}";
-                },
+            var readings = await NetworkChecks.ProbeSites(test.Token,
+                site => rows[site.Host].SetPending("测试中"),
                 result =>
                 {
                     rows[result.Host].Complete(result);
                     RunProgress.Value = ++completed;
+                    StatusText.Text = $"正在测试　已完成 {completed}/{rows.Count}";
                     if (result.ConnectionMs is double elapsed)
                     {
                         connected++;
@@ -115,22 +117,81 @@ public partial class MainWindow : Window
                     }
                 });
 
+            test.Token.ThrowIfCancellationRequested();
+            VerifyButton.IsEnabled = false;
+            lastReadings = readings;
             lastTestAt = DateTime.Now;
             StatusText.Text = $"测试完成　已建连 {connected}/{rows.Count}　　{lastTestAt:HH:mm:ss}";
-            if (saveHistory) await SaveLastTest(readings);
+            if (saveHistory && !await SaveLastTest(readings))
+                StatusText.Text = $"测试完成　已建连 {connected}/{rows.Count}　记录未保存";
+        }
+        catch (OperationCanceledException) when (test.IsCancellationRequested)
+        {
+            RestoreResults("测试已停止");
+        }
+        catch (Exception error)
+        {
+            RestoreResults($"检测未完成　{error.GetBaseException().Message}");
+        }
+        finally
+        {
+            activeTest = null;
+            RunProgress.Visibility = Visibility.Collapsed;
+            RefreshButton.IsEnabled = !refreshing;
+            VerifyButton.IsEnabled = true;
+            SetTestButton(running: false);
+        }
+
+        void RestoreResults(string message)
+        {
+            if (lifetime.IsCancellationRequested) return;
+            LatencyText.Text = previousLatency;
+            if (lastReadings is not null)
+                foreach (var previous in lastReadings) rows[previous.Host].Complete(previous);
+            else
+                foreach (var row in rows.Values) row.SetPending("待测");
+            StatusText.Text = lastTestAt is null ? message : $"{message}　显示上次测试 {lastTestAt:HH:mm:ss}";
+        }
+    }
+
+    private void SetTestButton(bool running)
+    {
+        TestLabel.Text = running ? "停止测试" : "网络测试";
+        AutomationProperties.SetName(VerifyButton, TestLabel.Text);
+        PlayIcon.Visibility = running ? Visibility.Collapsed : Visibility.Visible;
+        StopIcon.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async Task UpdateEnvironment(bool showStatus)
+    {
+        if (refreshing) return;
+        refreshing = true;
+        RefreshButton.IsEnabled = false;
+        RefreshLabel.Text = "刷新中…";
+        var initialTest = testNumber;
+        if (showStatus) StatusText.Text = "正在刷新网络环境…";
+        try
+        {
+            await RefreshEnvironment(lifetime.Token);
+            // A slow startup IP lookup must never overwrite a newer test's status.
+            if (showStatus && initialTest == testNumber)
+                StatusText.Text = lastTestAt is DateTime previous
+                    ? $"环境已刷新　上次测试 {previous:HH:mm:ss}"
+                    : $"环境已刷新　{DateTime.Now:HH:mm:ss}";
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error)
         {
-            StatusText.Text = $"检测未完成　{error.GetBaseException().Message}";
+            RegionText.Text = "查询失败";
+            if (DnsText.Text == "读取中…") DnsText.Text = "读取失败";
+            if (showStatus && initialTest == testNumber)
+                StatusText.Text = $"刷新未完成　{error.GetBaseException().Message}";
         }
         finally
         {
-            busy = false;
-            RunProgress.Visibility = Visibility.Collapsed;
-            RefreshButton.IsEnabled = VerifyButton.IsEnabled = true;
+            refreshing = false;
+            RefreshButton.IsEnabled = activeTest is null;
             RefreshLabel.Text = "刷新环境";
-            TestLabel.Text = "网络测试";
         }
     }
 
@@ -142,7 +203,7 @@ public partial class MainWindow : Window
         DnsCount.Visibility = Visibility.Collapsed;
         DnsAdapters.ItemsSource = null;
         DnsNote.Visibility = Visibility.Collapsed;
-        var locationTask = NetworkChecks.Location(token);
+        var locationTask = Task.Run(() => NetworkChecks.Location(token), token);
         var local = await Task.Run(() =>
             (Tun: ReadState(NetworkChecks.Tun), Proxy: ReadState(NetworkChecks.Proxy), Dns: DnsConfiguration.Read()), token);
         token.ThrowIfCancellationRequested();
@@ -181,16 +242,23 @@ public partial class MainWindow : Window
         }
     }
 
-    private static async Task SaveLastTest(ProbeResult[] readings)
+    private static async Task<bool> SaveLastTest(ProbeResult[] readings)
     {
         var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NetworkLens");
         try
         {
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, "last-test.json");
-            await File.WriteAllTextAsync(path, JsonSerializer.Serialize(readings, new JsonSerializerOptions { WriteIndented = true }));
+            var temp = Path.Combine(directory, Path.GetRandomFileName());
+            try
+            {
+                await File.WriteAllTextAsync(temp, JsonSerializer.Serialize(readings, new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(temp, path, overwrite: true);
+                return true;
+            }
+            finally { File.Delete(temp); }
         }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
     }
 }

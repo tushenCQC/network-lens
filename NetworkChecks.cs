@@ -48,17 +48,39 @@ internal static class NetworkChecks
  internal static async Task<ProbeResult[]> ProbeSites(CancellationToken token,
      Action<Site>? started = null, Action<ProbeResult>? finished = null)
  {
-     var results = new List<ProbeResult>(SiteCatalog.All.Length);
-     foreach (var site in SiteCatalog.All)
+     const int maxConcurrentSites = 3;
+     using var batch = CancellationTokenSource.CreateLinkedTokenSource(token);
+     var results = new ProbeResult[SiteCatalog.All.Length];
+     var pending = new Dictionary<Task<ProbeResult>, int>();
+     var next = 0;
+     // Only the probes run on workers. Dispatch callbacks serially on the caller's context.
+     try
      {
-         token.ThrowIfCancellationRequested();
-         started?.Invoke(site);
-         var result = await Probe(site.Host, token);
-         token.ThrowIfCancellationRequested();
-         results.Add(result);
-         finished?.Invoke(result);
+         while (next < results.Length || pending.Count > 0)
+         {
+             while (next < results.Length && pending.Count < maxConcurrentSites)
+             {
+                 token.ThrowIfCancellationRequested();
+                 var site = SiteCatalog.All[next];
+                 started?.Invoke(site);
+                 pending.Add(Probe(site.Host, batch.Token), next++);
+             }
+             var done = await Task.WhenAny(pending.Keys);
+             pending.Remove(done, out var index);
+             var result = await done;
+             token.ThrowIfCancellationRequested();
+             results[index] = result;
+             finished?.Invoke(result);
+         }
+         return results;
      }
-     return results.ToArray();
+     catch
+     {
+         batch.Cancel();
+         try { await Task.WhenAll(pending.Keys); }
+         catch { /* Observe remaining tasks, then propagate the original error. */ }
+         throw;
+     }
  }
 #pragma warning disable SYSLIB0014
  internal static IWebProxy SystemProxy() => WebRequest.GetSystemWebProxy();

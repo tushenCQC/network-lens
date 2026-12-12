@@ -59,8 +59,7 @@ internal static class ConnectionProbe
   try
   {
    // Fresh system proxy resolution on every test: do not reuse HttpClient.DefaultProxy's cached configuration.
-   var systemProxy = NetworkChecks.SystemProxy();
-   var proxy = await Task.Run(() => systemProxy.GetProxy(uri), ct).WaitAsync(ct);
+   var proxy = await Task.Run(() => NetworkChecks.SystemProxy().GetProxy(uri), ct).WaitAsync(ct);
    viaProxy = proxy is not null && proxy != uri;
    if (viaProxy && proxy!.Scheme != "http") throw new NotSupportedException("当前分阶段检测仅支持 HTTP CONNECT 代理或直连。");
    var endpoint = viaProxy ? proxy!.Host : host;

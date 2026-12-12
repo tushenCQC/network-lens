@@ -28,8 +28,9 @@ public partial class App : Application
     var tun = NetworkChecks.Tun().State;
     var proxy = NetworkChecks.Proxy().State;
     var dns = DnsConfiguration.Read();
-    var location = await NetworkChecks.Location(CancellationToken.None);
+    var locationTask = Task.Run(() => NetworkChecks.Location(CancellationToken.None));
     var results = await NetworkChecks.ProbeSites(CancellationToken.None);
+    var location = await locationTask;
     var checks = SiteCatalog.Groups.SelectMany(group => group.Sites.Select(site =>
         new { Group = group.Name, site.Name, site.Host, Result = results.Single(result => result.Host == site.Host) })).ToArray();
     foreach (var check in checks)

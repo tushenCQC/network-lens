@@ -92,7 +92,8 @@
                         <Button x:Name="VerifyButton" Click="VerifyClick" Style="{StaticResource Action}" Background="{StaticResource Accent}"
                                 Foreground="#11251B" BorderBrush="#7DECBC" MinWidth="94" AutomationProperties.Name="网络测试">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M1,0 L9,5.3 L1,10.6 Z" Fill="#11251B" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <Path x:Name="PlayIcon" Data="M1,0 L9,5.3 L1,10.6 Z" Fill="#11251B" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <Rectangle x:Name="StopIcon" Width="9" Height="9" RadiusX="1" RadiusY="1" Fill="#11251B" Margin="0,0,7,0" Visibility="Collapsed"/>
                                 <TextBlock x:Name="TestLabel" Text="网络测试" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>

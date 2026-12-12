@@ -2,13 +2,13 @@
 
 > Windows network diagnostics app for system proxy, TUN, DNS, outbound IP and website connectivity. Windows 网络环境与网站连通性检测。
 
-The release EXE runs on Windows x64 and includes the .NET runtime. Building or running from source requires the .NET 10 SDK on Windows. The WPF app checks a predefined list of sites and reports the connection stages it measures.
+The release EXE runs on Windows x64 and includes the .NET runtime. Building or running from source requires the .NET 10 SDK on Windows. The WPF app checks a predefined list of sites and reports the connection stages it measures. It checks up to three sites concurrently. Stopping a test keeps the previous complete result on disk.
 
 ## Documentation and download
 
 - [Bilingual README with usage, screenshots, and data handling](https://raw.githubusercontent.com/tushenCQC/network-lens/main/README.md)
 - [GitHub Releases](https://github.com/tushenCQC/network-lens/releases)
-- [v1.3.0 Windows x64 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.0/network-lens-v1.3.0-windows-x64.exe)
+- [v1.3.1 Windows x64 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-v1.3.1-windows-x64.exe)
 
 ## Source
 
