@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- This isolated harness intentionally excludes Trace, the writer of Frame.Requests and Frame.RequestLeaders. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Service/TrafficJournal.cs;../../Service/Timeline.cs;../../Service/Network.cs;../../Service/FirstByte.cs;../../Service/Continuous.cs;../../Service/Sampler.cs;../../Service/Incidents.cs"/>
+    <Compile Include="../../Shared/*.cs"/>
+  </ItemGroup>
+</Project>

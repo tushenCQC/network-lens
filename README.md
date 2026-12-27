@@ -1,65 +1,72 @@
 # 网络检测 · Network Lens
 
-[中文](#中文) · [English](#english)
+[中文](#中文) · [English](#english) · [v2.1.1 大更新 / Major update](https://github.com/tushenCQC/network-lens/releases/tag/v2.1.1)
 
-## 下载 / Download
+**[下载 Windows x64 桌面版 / Download desktop EXE](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-v2.1.1-windows-x64.exe)** · [可选采集服务 / Optional collector](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-collector-v2.1.1-windows-x64.zip) · [SHA-256](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/SHA256SUMS.txt)
 
-**Windows x64 · 自带 .NET 运行库 / .NET runtime included**
+![网络概览，显示延迟、上下行速率和 UDP 占用 / Latency, traffic and UDP overview](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-01-overview.png)
 
-[下载 v1.3.1 EXE / Download the v1.3.1 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-v1.3.1-windows-x64.exe) · [发布说明 / Release notes](https://github.com/tushenCQC/network-lens/releases/tag/v1.3.1)
-
-下载后双击 EXE 即可运行。 Download and double-click the EXE.
-
-## 运行截图 / Screenshots
-
-![网络检测完成后显示 DNS、TCP、TLS 和 HTTP 分段耗时 / Completed network test with timings for each connection stage](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-03-results.png)
-
-| 环境概览 / Network overview | 测试中 / Test in progress |
+| 事件回放 / Incident replay | 软件带宽排行 / Application traffic |
 | --- | --- |
-| ![代理、TUN 和 DNS 概览 / Proxy, TUN, and DNS overview](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-01-environment.png) | ![正在测量网站连接 / Measuring website connectivity](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-02-testing.png) |
+| ![异常时间线 / Event timeline](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-02-timeline.png) | ![应用排行与进程明细 / Application and process details](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-03-traffic.png) |
 
-截图中的地址和结果均为示例。 Screenshots use example addresses and results.
+截图使用模拟数据。屏幕上的程序名、地址和采样值仅供演示。 All screenshots use synthetic data.
 
 ## 中文
 
-Network Lens 是一个 Windows 网络诊断工具。它显示系统代理、活动 TUN 网卡、DNS 和出口 IP，并可以检查常用网站的连通性。连接详情会显示 DNS 查询、TCP 建连、代理 CONNECT、TLS 握手和 HTTP 响应等实际测到的阶段。
+Network Lens 帮你查看网络何时变慢、哪一段探测出现异常，以及当时哪些应用正在传输数据。
 
-### 开始和停止测试
+### 快速使用
 
-点击「网络测试」后，最多同时检测 3 个站点，每个站点采样 3 次。选择一个站点即可查看各阶段耗时。点击「停止测试」可提前结束，磁盘上会保留上一次完整测试的结果。出口 IP 查询独立运行，停止站点测试后仍可能继续刷新。
+1. 下载桌面 EXE，双击即可运行。程序自带 .NET 运行库，界面为简体中文。
+2. 打开「网站测试」，点击「网络测试」。程序先刷新 TUN、代理、DNS 和出口地区，再依次检查 OpenAI、Gemini、Claude、DeepSeek、Google、Gmail、X、YouTube。每站采样三次，停止后保留上次完整结果。
+3. 「线路对照」支持直连和本机 HTTP 系统代理、冷连接和复用、单路和四路。默认使用小请求。1 MB 和 8 MB 下载需再次确认，可随时停止。直连仍可能经过 TUN。
+4. 持续记录和应用排行需要单独配置 [UdpPortWatch 采集服务](Service/README.md)。首次安装前也可在下载目录用 PowerShell 运行 `.\network-lens-v2.1.1-windows-x64.exe --demo` 预览模拟曲线和事件。
 
-### 从源码运行
+### 查看一次异常
 
-在 Windows 安装 .NET 10 SDK，在本仓库目录执行 `dotnet run --project NetworkLens.csproj`。
+- **网络概览**可查看 15 分钟至 30 天的趋势，支持自选时间、滚轮缩放、拖选、悬停读数和导出 CSV。没有实际观测的时段留空。可用率按有效观测时长加权。
+- **事件时间线**支持按日期和类型筛选。展开「软件排行」可查看上传、下载、平均速率、一秒峰值及时间、进程 ID 和启动时间。采集服务在内存中保留事前约两分钟数据，恢复后继续观察约 30 秒。
+- **占比**以同一窗口、同一方向的已识别应用流量为分母。已识别的代理转发、系统及未归属流量单列。排名仅说明同时段的活动，无法单凭排名确定故障原因。
+- **建连延迟**计时至 TLS 握手完成。首字节耗时已包含在 HTTP 耗时内。网站触发人机验证时保留 HTTP 状态码。代理在远端解析域名时显示「代理解析」。
 
-### 数据处理
+### 数据与隐私
 
-出口 IP 和地区由运行时访问 `ipwho.is` 或 `ipapi.co` 获取。这些服务及测试网站会看到请求的出口 IP。代理和 DNS 配置从本机读取。最近一次测试结果保存在本机 `%LOCALAPPDATA%\NetworkLens\last-test.json`，可能包含代理地址和 DNS 解析结果。
+网站测试会请求预设网站，出口查询会使用 `ipwho.is` 或 `ipapi.co`。线路对照使用 `speed.cloudflare.com`。这些服务可看到请求的出口地址。手动测试和最近 60 次对照记录保存在 `%LOCALAPPDATA%\NetworkLens`，可能包含地址、代理信息及自填标签。
 
-源码采用 [MIT 许可证](LICENSE)。
+可选服务独立运行，在 `%ProgramData%\UdpPortWatch` 保存网络采样和事件记录，包括可能敏感的程序名、PID 和启动时间。配置、流量排行和日志仅保存在本机。公开分享前请核对导出内容。[采集范围和存储策略](Service/README.md)
 
 ## English
 
-Network Lens is a Windows network diagnostics app. It shows the system proxy, active TUN adapters, DNS settings, and outbound IP. It also checks connectivity to a list of common websites. The connection details show timings for the stages that were measured, including DNS, TCP, proxy CONNECT, TLS, and HTTP.
+Network Lens is a Windows x64 diagnostics app with a Simplified Chinese interface. The standalone EXE includes the .NET runtime. Double-click it for manual checks, or run it with `--demo` to explore a simulated incident.
 
-### Start and stop a test
+- **网站测试 / Website tests** refreshes the environment and checks eight sites sequentially with three samples each. Connection time ends at the TLS handshake. The HTTP duration already includes time to first byte. Stopping a test preserves the previous complete result.
+- **线路对照 / Route comparison** compares direct and local HTTP proxy paths, cold and reused connections, and one or four lanes. The optional 1 MB and 8 MB downloads ask for confirmation. A TUN interface may still route direct connections.
+- **网络概览 / Overview** plots latency, transfer rates and UDP port usage on separate scales. Zoom, select a time range or export CSV. Availability uses covered time only.
+- **事件时间线 / Timeline** shows recovery and per-application send and receive rankings, peaks and process details. Shares use identified application bytes in the same direction and time window. Relay, system and unassigned traffic are separate. A traffic spike alone cannot establish causality.
 
-Click **网络测试** (Network test) to test up to three sites at once, with three samples per site. Select a site to inspect its timing breakdown. Use **停止测试** (Stop test) to end the run early. The last complete result stays on disk. The outbound IP lookup runs independently and may finish after the site test stops.
+Continuous history and application rankings require the [optional collector](Service/README.md). Manual tests contact the listed sites and use `ipwho.is` or `ipapi.co` for location. Route comparisons contact `speed.cloudflare.com`. These endpoints can see your egress IP. Desktop results under `%LOCALAPPDATA%\NetworkLens` may include addresses, proxy details and custom labels. Collector data stays under `%ProgramData%\UdpPortWatch` and can include process names, IDs and start times. Review exports before sharing.
 
-### Run from source
+## 从源码运行 / Build from source
 
-Install the .NET 10 SDK on Windows and run `dotnet run --project NetworkLens.csproj` from the repository folder.
+Windows x64 · .NET 10 SDK · PowerShell
 
-### Data handling
+```powershell
+dotnet run --project NetworkLens.csproj -- --demo
+dotnet build Service/UdpPortWatch.csproj -c Release
+```
 
-The app looks up the outbound IP and region at runtime through `ipwho.is` or `ipapi.co`. Those providers and the tested websites can see the outbound IP associated with the request. The app reads proxy and DNS settings from Windows. It saves the most recent test to `%LOCALAPPDATA%\NetworkLens\last-test.json`, which may contain proxy addresses and DNS results.
+### 离线回归测试 / Offline regression tests
 
-The source code is available under the [MIT License](LICENSE).
+```powershell
+dotnet run --project Tests/Manual/Manual.csproj -c Release
+dotnet run --project Tests/Collector/Collector.csproj -c Release
+dotnet run --project Tests/Evidence/Evidence.Tests.csproj -c Release
+dotnet run --project Tests/Meter/Meter.csproj -c Release
+dotnet run --project Tests/TrafficJournal/TrafficJournal.csproj -c Release
+dotnet run --project Tests/LateEvents/LateEvents.csproj -c Release
+dotnet build NetworkLens.csproj -c Release -r win-x64
+dotnet run --project Tests/Window/Window.csproj -c Release -- --demo --background-check
+```
 
-## 源码导读 / Source guide
-
-- WPF 主窗口和检测流程。 WPF window and test flow. [MainWindow.xaml](MainWindow.xaml) · [MainWindow.xaml.cs](MainWindow.xaml.cs)
-- 网络环境读取、DNS 设置和预设站点。 Network settings, DNS configuration, and test sites. [NetworkChecks.cs](NetworkChecks.cs) · [DnsConfiguration.cs](DnsConfiguration.cs) · [SiteCatalog.cs](SiteCatalog.cs)
-- 分阶段测试 DNS、TCP、代理 CONNECT、TLS 和 HTTP。 Measures DNS, TCP, proxy CONNECT, TLS, and HTTP. [ConnectionProbe.cs](ConnectionProbe.cs)
-
-工具可直接读取纯文本索引，查找说明、安装包和源码入口。 Tools can read the plain-text index for documentation, downloads, and source files. [llms.txt](https://raw.githubusercontent.com/tushenCQC/network-lens/main/llms.txt)
+[MIT License](LICENSE) · [Source index](llms.txt) · [.NET notices](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-runtime-notices.txt)

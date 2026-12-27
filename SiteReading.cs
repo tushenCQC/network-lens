@@ -37,6 +37,8 @@ internal sealed class SiteReading(Site site, string group) : INotifyPropertyChan
     public string HttpStatus => result?.HttpStatus?.ToString() ?? "—";
     public string Samples => result?.Samples ?? "—";
     public string Route => result?.Route ?? "—";
+    public string FirstByte => WithUnit(result?.FirstByteMs);
+    public string AddressSupport => $"本机协议栈　IPv4 {(System.Net.Sockets.Socket.OSSupportsIPv4 ? "支持" : "不可用")} · IPv6 {(System.Net.Sockets.Socket.OSSupportsIPv6 ? "支持" : "不可用")}";
     public string Error => result?.Error ?? "";
     public bool HasError => Error.Length > 0;
     public string Resolution => result switch
@@ -54,7 +56,8 @@ internal sealed class SiteReading(Site site, string group) : INotifyPropertyChan
         Stage("TCP", result?.TcpMs, "建立到目标或系统代理的 TCP 连接。"),
         Stage("CONNECT", result?.TunnelMs, "HTTP 代理建立目标隧道的时间。"),
         Stage("TLS", result?.TlsMs, "与目标站点进行 TLS 握手的时间。"),
-        Stage("HTTP", result?.HttpMs, "从发起请求到收到响应头的时间。")
+        Stage("首字节", result?.FirstByteMs, "发起请求到收到第一个响应字节，已包含在 HTTP 耗时内。"),
+        Stage("HTTP", result?.HttpMs, "从发起请求到响应头完成（包括等待首字节）。")
     ];
 
     private StageTiming Stage(string name, double? value, string hint, string? text = null)

@@ -10,3 +10,16 @@ last-test.json
 network-test.json
 preview.png
 *.zip
+*.exe
+*.dll
+*.pdb
+*.nlh
+watch-target.ini
+sampling.txt
+cursor.dat
+运行状态.txt
+traffic-v1/
+history-v2/
+NET-*.txt
+NET-*.json
+UDP-*.txt

@@ -1,0 +1,122 @@
+<UserControl x:Class="NetworkLens.CompareView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{StaticResource CanvasBrush}" Foreground="{StaticResource Ink}">
+    <UserControl.Resources>
+        <Style x:Key="Choice" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="MinWidth" Value="64"/>
+            <Setter Property="Height" Value="31"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Face" CornerRadius="6" Background="#25292D" BorderThickness="1" BorderBrush="#393D42" Padding="11,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#333A3D"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#203D34"/>
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#406D59"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".65"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,15,22,20">
+            <Grid>
+                <TextBlock Text="线路对照" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Text="Cloudflare   /   HTTPS" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+            <StackPanel x:Name="Options" Margin="0,10,0,0" RadioButton.Checked="ChoiceChanged">
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="路径" Width="59" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="Direct" Content="直连" GroupName="Path" Style="{StaticResource Choice}" ToolTip="跳过系统 HTTP 代理，可能仍经过 TUN"/>
+                        <RadioButton x:Name="ViaProxy" Content="系统代理" GroupName="Path" Style="{StaticResource Choice}" IsChecked="True"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="连接" Width="59" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="Cold" Content="冷连接" GroupName="Mode" Style="{StaticResource Choice}" IsChecked="True"/>
+                        <RadioButton x:Name="Warm" Content="复用" GroupName="Mode" Style="{StaticResource Choice}" ToolTip="先预热，完成后显示实际复用路数"/>
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="并发" Width="59" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="Single" Content="单路" GroupName="Lanes" Style="{StaticResource Choice}" IsChecked="True"/>
+                        <RadioButton x:Name="Multi" Content="4 路" GroupName="Lanes" Style="{StaticResource Choice}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="下载" Width="59" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="Tiny" Content="小请求" GroupName="Size" Style="{StaticResource Choice}" IsChecked="True"/>
+                        <RadioButton x:Name="One" Content="1 MB" GroupName="Size" Style="{StaticResource Choice}"/>
+                        <RadioButton x:Name="Eight" Content="8 MB" GroupName="Size" Style="{StaticResource Choice}"/>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="59"/><ColumnDefinition Width="180"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <TextBlock Text="标签" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                    <TextBox x:Name="RunLabel" Grid.Column="1" MaxLength="20" Padding="8,5" VerticalContentAlignment="Center"
+                             Background="#222629" Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Accent}" BorderBrush="#42484C"
+                             TextChanged="ChoiceChanged" AutomationProperties.Name="本地对照标签"/>
+                    <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="可选，填写节点或协议别名，仅保存在本机" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </Grid>
+            </StackPanel>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock x:Name="Budget" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+                    <TextBlock x:Name="Feedback" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,3,0,0"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="ConfirmDownload" Style="{StaticResource Action}" Content="确认下载" Foreground="#13241D"
+                            Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" MinWidth="100" Click="ConfirmClick"
+                            Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <Button x:Name="RunCompare" Style="{StaticResource Action}" Content="开始对照" Foreground="#13241D"
+                            Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" MinWidth="102" Click="RunClick"/>
+                </StackPanel>
+            </Grid>
+            <ProgressBar x:Name="TransferProgress" Margin="0,8,0,0" Visibility="Collapsed" Style="{StaticResource TimingBar}" AutomationProperties.Name="已接收字节"/>
+            <Border Height="1" Margin="0,16,0,10" Background="{StaticResource Rule}"/>
+            <Grid>
+                <TextBlock Text="对照历史" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock HorizontalAlignment="Right" Text="最近 60 次" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock x:Name="HistoryNote" Margin="0,9,0,0" Text="暂无结果" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+            <ItemsControl x:Name="HistoryRows">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="0,11" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Rule}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Reuse}" Margin="12,0,0,0" Style="{StaticResource Caption}"/>
+                                </Grid>
+                                <WrapPanel Margin="0,5,0,0">
+                                    <TextBlock Text="{Binding Latency}" Foreground="{StaticResource Muted}" Margin="0,0,25,0"/>
+                                    <TextBlock Text="{Binding Timing}" Foreground="{StaticResource Accent}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Margin="0,12,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                       Text="起速从发起请求计时，多路按累计下载量计算。空闲与负载取独立小请求的中位数，传输太快或没有完整样本时显示 —。"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

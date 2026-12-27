@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Manual*.cs;../../ConnectionProbe.cs;../../NetworkChecks.cs;../../SiteReading.cs;../../SiteCatalog.cs;../../CompareView.xaml.cs" />
+    <Page Include="../../CompareView.xaml" Link="CompareView.xaml"/>
+    <None Include="../../App.xaml" Link="Styles.xml" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

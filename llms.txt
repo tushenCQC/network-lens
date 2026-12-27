@@ -1,20 +1,30 @@
-# 网络检测 / Network Lens
+# Network Lens / 网络检测
 
-> Windows network diagnostics app for system proxy, TUN, DNS, outbound IP and website connectivity. Windows 网络环境与网站连通性检测。
+> Windows x64 WPF network diagnostics, optional continuous monitoring, incident replay and per-process traffic attribution. Windows 网络诊断、持续监控、异常回放和应用流量排行。
 
-The release EXE runs on Windows x64 and includes the .NET runtime. Building or running from source requires the .NET 10 SDK on Windows. The WPF app checks a predefined list of sites and reports the connection stages it measures. It checks up to three sites concurrently. Stopping a test keeps the previous complete result on disk.
+The desktop application runs independently for manual website checks and route comparisons. The optional UdpPortWatch service collects local history and event data. Website checks run sequentially with three samples per site. The graph leaves unobserved intervals empty.
 
-## Documentation and download
+## Documentation and downloads
 
-- [Bilingual README with usage, screenshots, and data handling](https://raw.githubusercontent.com/tushenCQC/network-lens/main/README.md)
-- [GitHub Releases](https://github.com/tushenCQC/network-lens/releases)
-- [v1.3.1 Windows x64 EXE](https://github.com/tushenCQC/network-lens/releases/download/v1.3.1/network-lens-v1.3.1-windows-x64.exe)
+- [Bilingual usage and privacy guide](https://github.com/tushenCQC/network-lens/blob/main/README.md)
+- [Collector setup and storage](https://github.com/tushenCQC/network-lens/blob/main/Service/README.md)
+- [v2.1.1 major update](https://github.com/tushenCQC/network-lens/releases/tag/v2.1.1)
+- [Windows x64 desktop EXE](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-v2.1.1-windows-x64.exe)
+- [Optional collector ZIP](https://github.com/tushenCQC/network-lens/releases/download/v2.1.1/network-lens-collector-v2.1.1-windows-x64.zip)
 
 ## Source
 
-- [WPF .NET project](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkLens.csproj)
-- [Main window and test coordination](https://raw.githubusercontent.com/tushenCQC/network-lens/main/MainWindow.xaml.cs)
-- [DNS, TCP, proxy CONNECT, TLS, and HTTP timings](https://raw.githubusercontent.com/tushenCQC/network-lens/main/ConnectionProbe.cs)
-- [Proxy, TUN, and outbound IP lookups](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkChecks.cs)
-- [Predefined website list](https://raw.githubusercontent.com/tushenCQC/network-lens/main/SiteCatalog.cs)
-- [MIT License](https://raw.githubusercontent.com/tushenCQC/network-lens/main/LICENSE)
+- [NetworkLens.csproj](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkLens.csproj)
+- [Dashboard.xaml.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Dashboard.xaml.cs)
+- [TrendChart.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/TrendChart.cs)
+- [TrafficPanel.xaml.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/TrafficPanel.xaml.cs)
+- [Evidence.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Evidence.cs)
+- [ConnectionProbe.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/ConnectionProbe.cs)
+- [NetworkChecks.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/NetworkChecks.cs)
+- [SiteCatalog.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/SiteCatalog.cs)
+- [ManualComparison.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/ManualComparison.cs)
+- [Service/Watch.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Service/Watch.cs)
+- [Service/TrafficMeter.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Service/TrafficMeter.cs)
+- [Service/TrafficJournal.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Service/TrafficJournal.cs)
+- [Shared/TrafficStore.cs](https://raw.githubusercontent.com/tushenCQC/network-lens/main/Shared/TrafficStore.cs)
+- [LICENSE](https://raw.githubusercontent.com/tushenCQC/network-lens/main/LICENSE)

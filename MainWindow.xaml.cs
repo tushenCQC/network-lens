@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, SiteReading> rows;
     private CancellationTokenSource? activeTest;
     private bool refreshing;
+    private Task environmentRefresh = Task.CompletedTask;
     private int testNumber;
     private ProbeResult[]? lastReadings;
     private DateTime? lastTestAt;
@@ -39,6 +40,11 @@ public partial class MainWindow : Window
         };
         RunProgress.Maximum = ordered.Length;
         StatusText.Text = $"{rows.Count} 个站点待测";
+        if (App.Demo)
+        {
+            RefreshButton.IsEnabled = VerifyButton.IsEnabled = false;
+            StatusText.Text = "离线演示 · 退出演示模式后可检测本机网络。";
+        }
         StateChanged += (_, _) =>
         {
             var action = WindowState == WindowState.Maximized ? "还原" : "最大化";
@@ -46,12 +52,34 @@ public partial class MainWindow : Window
             AutomationProperties.SetName(ZoomButton, action);
         };
 
-        Loaded += async (_, _) =>
+        Monitor.ShowEvents += () => { EventsTab.IsChecked = true; OpenPage("Events"); };
+        Monitor.ShowHome += () => { HomeTab.IsChecked = true; OpenPage("Home"); };
+        Closed += (_, _) =>
         {
-            var isPreview = Environment.GetCommandLineArgs().Any(arg => arg is "--smoke-test" or "--preview-test");
-            if (!isPreview) await Execute(false);
+            lifetime.Cancel();
+            Monitor.Stop();
+            Compare.Cancel();
         };
-        Closed += (_, _) => lifetime.Cancel();
+    }
+
+    private void Navigate(object sender, RoutedEventArgs e) =>
+        OpenPage((string)((System.Windows.Controls.RadioButton)sender).Tag);
+
+    private void OpenPage(string page)
+    {
+        Monitor.Visibility = page is "Home" or "Events" ? Visibility.Visible : Visibility.Collapsed;
+        if (Monitor.IsVisible) Monitor.SelectEvents(page == "Events");
+        Compare.Visibility = page == "Compare" ? Visibility.Visible : Visibility.Collapsed;
+        ManualPage.Visibility = page == "Sites" ? Visibility.Visible : Visibility.Collapsed;
+        if (!App.Demo && page == "Sites" && activeTest is null && !refreshing && testNumber == 0)
+            environmentRefresh = UpdateEnvironment(showStatus: true);
+    }
+
+    internal void SelectSitesForPreview()
+    {
+        SitesTab.IsChecked = true;
+        Monitor.Visibility = Visibility.Collapsed;
+        ManualPage.Visibility = Visibility.Visible;
     }
 
     private async void RefreshClick(object sender, RoutedEventArgs e) => await Execute(false);
@@ -80,14 +108,21 @@ public partial class MainWindow : Window
         if (activeTest is not null || lifetime.IsCancellationRequested) return;
         if (!testSites)
         {
-            await UpdateEnvironment(showStatus: true);
+            environmentRefresh = UpdateEnvironment(showStatus: true);
+            await environmentRefresh;
             return;
         }
 
+        using var lease = ManualGate.TryEnter();
+        if (lease is null)
+        {
+            StatusText.Text = "线路对照运行中，请先停止";
+            return;
+        }
         using var test = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         activeTest = test;
         testNumber++;
-        _ = UpdateEnvironment(showStatus: false);
+        if (!refreshing) environmentRefresh = UpdateEnvironment(showStatus: false);
         RefreshButton.IsEnabled = false;
         SetTestButton(running: true);
         var previousLatency = LatencyText.Text;
@@ -96,14 +131,22 @@ public partial class MainWindow : Window
         RunProgress.Value = 0;
         RunProgress.Visibility = Visibility.Visible;
         foreach (var row in rows.Values) row.SetPending("待测");
-        StatusText.Text = $"正在测试　已完成 0/{rows.Count}";
+        StatusText.Text = "正在刷新网络环境…";
         try
         {
+            await environmentRefresh.WaitAsync(test.Token);
+            test.Token.ThrowIfCancellationRequested();
             var completed = 0;
             var connected = 0;
             double sum = 0;
             var readings = await NetworkChecks.ProbeSites(test.Token,
-                site => rows[site.Host].SetPending("测试中"),
+                site =>
+                {
+                    var row = rows[site.Host];
+                    row.SetPending("测试中");
+                    SiteList.ScrollIntoView(row);
+                    StatusText.Text = $"正在测试 {completed + 1}/{rows.Count}　{site.Name}";
+                },
                 result =>
                 {
                     rows[result.Host].Complete(result);

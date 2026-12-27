@@ -1,0 +1,83 @@
+<UserControl x:Class="NetworkLens.TrafficPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Foreground="{StaticResource Ink}">
+    <UserControl.Resources>
+        <Style x:Key="TrafficTab" TargetType="RadioButton" BasedOn="{StaticResource Tab}">
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </UserControl.Resources>
+    <Border CornerRadius="8" Background="#202528" BorderBrush="#353D41" BorderThickness="1" Padding="12,9" Margin="0,0,0,12">
+        <StackPanel>
+            <DockPanel>
+                <ToggleButton x:Name="Expand" DockPanel.Dock="Right" Style="{StaticResource Disclosure}" Padding="6,3"
+                              AutomationProperties.Name="展开软件带宽排行">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="软件排行" FontSize="12" Foreground="{StaticResource Accent}"/>
+                        <Path Style="{StaticResource DownChevron}" Margin="7,0,0,0"/>
+                    </StackPanel>
+                </ToggleButton>
+                <TextBlock x:Name="Heading" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+            <TextBlock x:Name="Notice" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+            <Grid x:Name="Leaders" Margin="0,7,0,2">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,9,0">
+                    <TextBlock x:Name="UploadName" Foreground="#B7A5FF" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                    <TextBlock x:Name="UploadRate" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#3B4246"/>
+                <StackPanel Grid.Column="2" Margin="12,0,0,0">
+                    <TextBlock x:Name="DownloadName" Foreground="#63C9F4" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                    <TextBlock x:Name="DownloadRate" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+            <StackPanel Visibility="{Binding ElementName=Expand, Path=IsChecked, Converter={StaticResource VisibleWhen}}">
+                <Border Height="1" Background="#3B4246" Margin="0,9"/>
+                <WrapPanel>
+                    <RadioButton x:Name="UpTab" GroupName="Direction" IsChecked="True" Content="上传" Style="{StaticResource TrafficTab}" Click="Change"/>
+                    <RadioButton x:Name="DownTab" GroupName="Direction" Content="下载" Style="{StaticResource TrafficTab}" Click="Change"/>
+                    <RadioButton x:Name="ByVolume" GroupName="Order" IsChecked="True" Content="按占比" Style="{StaticResource TrafficTab}" Click="Change" Margin="14,0,0,0"/>
+                    <RadioButton x:Name="ByPeak" GroupName="Order" Content="按峰值" Style="{StaticResource TrafficTab}" Click="Change"/>
+                </WrapPanel>
+                <TextBlock x:Name="Basis" Style="{StaticResource Caption}" FontSize="11.5" Margin="0,7,0,8" TextWrapping="Wrap"/>
+                <Grid Margin="3,0,16,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="60"/><ColumnDefinition Width="83"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="应用 / 进程" Style="{StaticResource Caption}"/>
+                    <TextBlock Grid.Column="1" Text="占比" Style="{StaticResource Caption}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="2" Text="平均速率" Style="{StaticResource Caption}" TextAlignment="Right"/>
+                    <TextBlock Grid.Column="3" Text="峰值 / 时间" Style="{StaticResource Caption}" TextAlignment="Right"/>
+                </Grid>
+                <ItemsControl x:Name="Rankings">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <ToggleButton x:Name="OpenProcess" Style="{StaticResource Disclosure}" Padding="2,4" IsChecked="{Binding Expanded, Mode=TwoWay}"
+                                              AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Name}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="60"/><ColumnDefinition Width="83"/><ColumnDefinition Width="90"/><ColumnDefinition Width="14"/></Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                            <ProgressBar Style="{StaticResource TimingBar}" Foreground="{Binding Color}" Value="{Binding Share, Mode=OneWay}" Maximum="1" Margin="0,5,0,0" Height="3"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Percent}" Style="{StaticResource Value}" TextAlignment="Right" FontSize="12"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Mean}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="3">
+                                            <TextBlock Text="{Binding Peak}" FontSize="12" TextAlignment="Right"/>
+                                            <TextBlock Text="{Binding Time}" FontSize="11" Foreground="{StaticResource Muted}" TextAlignment="Right"/>
+                                        </StackPanel>
+                                        <Path Grid.Column="4" Style="{StaticResource DownChevron}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </ToggleButton>
+                                <TextBlock Text="{Binding Details}" Style="{StaticResource Caption}" LineHeight="19" Margin="6,0,2,7" TextWrapping="Wrap"
+                                           Visibility="{Binding IsChecked, ElementName=OpenProcess, Converter={StaticResource VisibleWhen}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="Other" TextWrapping="Wrap" FontSize="12" Foreground="#BCC6CC" LineHeight="19" Margin="0,4,0,0"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

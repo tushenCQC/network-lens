@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>UdpPortWatch</AssemblyName>
+    <Version>2.1.1</Version>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <UseAppHost>true</UseAppHost>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredCompilation>false</TieredCompilation>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+    <Reference Include="System.ServiceProcess.ServiceController" HintPath="$(MSBuildSDKsPath)\..\runtimes\win\lib\net10.0\System.ServiceProcess.ServiceController.dll" Private="true" />
+    <Reference Include="System.Diagnostics.EventLog" HintPath="$(MSBuildSDKsPath)\..\runtimes\win\lib\net10.0\System.Diagnostics.EventLog.dll" Private="true" />
+    <Compile Include="Sampler.cs;Incidents.cs;Trace.cs;Watch.cs;Network.cs;Timeline.cs" />
+    <Compile Include="FirstByte.cs;Continuous.cs;..\Shared\Sample.cs;..\Shared\Store.cs" />
+    <Compile Include="TrafficMeter.cs;TrafficJournal.cs;..\Shared\Traffic.cs;..\Shared\TrafficStore.cs" />
+  </ItemGroup>
+</Project>

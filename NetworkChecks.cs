@@ -45,42 +45,24 @@ internal static class NetworkChecks
  }
  internal static Task<ProbeResult> Probe(string host, CancellationToken token) => Task.Run(() => ConnectionProbe.Measure(host, token), token);
 
- internal static async Task<ProbeResult[]> ProbeSites(CancellationToken token,
-     Action<Site>? started = null, Action<ProbeResult>? finished = null)
+ internal static Task<ProbeResult[]> ProbeSites(CancellationToken token,
+     Action<Site>? started = null, Action<ProbeResult>? finished = null) =>
+     ProbeInOrder(Probe, token, started, finished);
+
+ internal static async Task<ProbeResult[]> ProbeInOrder(Func<string, CancellationToken, Task<ProbeResult>> measure,
+     CancellationToken token, Action<Site>? started, Action<ProbeResult>? finished)
  {
-     const int maxConcurrentSites = 3;
-     using var batch = CancellationTokenSource.CreateLinkedTokenSource(token);
      var results = new ProbeResult[SiteCatalog.All.Length];
-     var pending = new Dictionary<Task<ProbeResult>, int>();
-     var next = 0;
-     // Only the probes run on workers. Dispatch callbacks serially on the caller's context.
-     try
+     for (var index = 0; index < results.Length; index++)
      {
-         while (next < results.Length || pending.Count > 0)
-         {
-             while (next < results.Length && pending.Count < maxConcurrentSites)
-             {
-                 token.ThrowIfCancellationRequested();
-                 var site = SiteCatalog.All[next];
-                 started?.Invoke(site);
-                 pending.Add(Probe(site.Host, batch.Token), next++);
-             }
-             var done = await Task.WhenAny(pending.Keys);
-             pending.Remove(done, out var index);
-             var result = await done;
-             token.ThrowIfCancellationRequested();
-             results[index] = result;
-             finished?.Invoke(result);
-         }
-         return results;
+         token.ThrowIfCancellationRequested();
+         var site = SiteCatalog.All[index];
+         started?.Invoke(site);
+         results[index] = await measure(site.Host, token);
+         token.ThrowIfCancellationRequested();
+         finished?.Invoke(results[index]);
      }
-     catch
-     {
-         batch.Cancel();
-         try { await Task.WhenAll(pending.Keys); }
-         catch { /* Observe remaining tasks, then propagate the original error. */ }
-         throw;
-     }
+     return results;
  }
 #pragma warning disable SYSLIB0014
  internal static IWebProxy SystemProxy() => WebRequest.GetSystemWebProxy();
